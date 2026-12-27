@@ -1,26 +1,27 @@
-
+/*
+ * D - Ice Cream Shop
+ */
 #include <bits/stdc++.h>
 
 using namespace std;
 
-string U, V, W;
-
-void simplify(string & s) {
-	while (s != W) {
-		W = s;
-		for (int i = s.find("AA"  ); i != string::npos; i = s.find("AA"  )) s.replace(i, 2, ""   );
-		for (int i = s.find("BB"  ); i != string::npos; i = s.find("BB"  )) s.replace(i, 2, ""   );
-		for (int i = s.find("CC"  ); i != string::npos; i = s.find("CC"  )) s.replace(i, 2, ""   );
-		for (int i = s.find("ABAB"); i != string::npos; i = s.find("ABAB")) s.replace(i, 4, ""   );
-		for (int i = s.find("BCBC"); i != string::npos; i = s.find("BCBC")) s.replace(i, 4, ""   );
-		for (int i = s.find("BA"  ); i != string::npos; i = s.find("BA"  )) s.replace(i, 2, "AB" );
-		for (int i = s.find("CB"  ); i != string::npos; i = s.find("CB"  )) s.replace(i, 2, "BC" );
-		for (int i = s.find("CAB" ); i != string::npos; i = s.find("CAB" )) s.replace(i, 3, "BCA");
-	}
-}
+int d, p, M, N, P[200000], X[200002];
 
 int main() {
-	int T; cin >> T;
-	while (T--) cin >> U >> V, simplify(U), simplify(V), cout << (U == V ? "YES\n" : "NO\n");
+	while (cin >> N >> M) {
+		for (int i = 0; i <  N; ++i) cin >> P[i];
+		for (int i = 1; i <= M; ++i) cin >> X[i];
+		sort(X + 1, X + M + 1), X[0] = -2e9, X[M + 1] = 2e9;
+
+		map<int, long long> A;
+		for (int i = 0; i < N; ++i) {
+			p = lower_bound(X, X + M + 2, i * 100) - X;
+			d = min(X[p] - i * 100, i * 100 - X[p - 1]);
+			A[i * 100 - d] += P[i], A[i * 100 + d] -= P[i];
+		}
+		long long res = 0, sum = 0;
+		for (auto &x : A) sum += x.second, res = max(res, sum);
+		cout << res << "\n";
+	}
 }
 
